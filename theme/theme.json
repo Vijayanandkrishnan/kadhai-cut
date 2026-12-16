@@ -1,0 +1,14 @@
+{
+  "slug": "kadhai-cut",
+  "extends": "newsprint",
+  "title": "Kadhai Cut",
+  "summary": "Story-first talking-head reels: the speaker stays full frame, named things pop in as real die-cut photo stickers with price tags, big words sit behind the head, cut-out scenes on warm beige paper, one signal red.",
+  "manifest": {
+    "look": {"surface": "#EFEDE8", "ink": "#16110F", "dim": "#5B5551", "line": "#D6D2CA", "accent": "#E3262E", "accent2": "#B01A22", "head": "Hanken Grotesk", "headWeight": 800, "body": "Hanken Grotesk", "mono": "DM Mono", "card": "paper", "radius": 28},
+    "frame": {"background": "#EFEDE8", "headingFont": "Instrument Serif", "headingColor": "#16110F"}
+  },
+  "pieces": [
+    {"category": "overlays", "itemId": "sticker-pop", "name": "Sticker pop", "description": "A real object as a die-cut sticker that springs in (pop, drop, left, right, slap) and floats, with an optional price-tag label. Props: src, x, y, w, h, at, enter, dur, rot, outline, shadow, float, exit, gray, baked, pad, label {word, value, x, y, size, at, side}, scaleTo."},
+    {"category": "overlays", "itemId": "broll-clip", "name": "B-roll clip", "description": "A real video clip (sprite sheet) playing in a box or full frame, with a slow push, white print edge and small black tag. Props: src, cols, rows, frames, fps, x, y, w, h, radius, border, gray, grain, zoom, fadeIn, loop, tag {text, x, y, size}."}
+  ]
+}

@@ -1,0 +1,77 @@
+diff --git a/pipeline/cache.mjs b/pipeline/cache.mjs
+index 3ce38d5..b5fba5d 100644
+--- a/pipeline/cache.mjs
++++ b/pipeline/cache.mjs
+@@ -24,7 +24,7 @@ import {createHash} from 'node:crypto';
+ import {existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, utimesSync, writeFileSync} from 'node:fs';
+ import {register} from 'node:module';
+ import {spawnSync} from 'node:child_process';
+-import {dirname, extname, join, relative, resolve, sep} from 'node:path';
++import {dirname, join, relative, resolve, sep} from 'node:path';
+ import {pathToFileURL} from 'node:url';
+ import {DEFAULT_THEME, projectStats} from './timeline.js';
+ import {phrases} from '../library/_shared/captions.js';
+@@ -33,18 +33,19 @@ import {COMMON, themePath} from '../library/_shared/themes.js';
+ import {captionGroup} from '../library/_shared/style.js';
+ 
+ const VERSION = 1;                                   // bump to throw every cached frame away
+-const TEXT = new Set(['.js', '.mjs', '.json', '.css', '.html', '.svg', '.txt', '.py', '.glsl']);
+ export const sha = value => createHash('sha1').update(typeof value === 'string' || Buffer.isBuffer(value) ? value : JSON.stringify(value)).digest('hex');
+ const memo = (store, key, make) => { if (!store.has(key)) store.set(key, make()); return store.get(key); };
+ 
+ // ---------- fingerprints of files ----------
+ const stamps = new Map();
+-/** One file: its content if it is code or data, its size and modified time if it is a font, picture or clip. */
++/** One file: its content; a program file outside the project tree by size and modified time. */
+ export function fileStamp(file) {
+   return memo(stamps, file, () => {
+     let stat; try { stat = statSync(file); } catch { return 'missing'; }
+     if (!stat.isFile()) return 'not-a-file';
+-    return TEXT.has(extname(file).toLowerCase()) && stat.size < 4e6 ? sha(readFileSync(file)) : `${stat.size}:${Math.round(stat.mtimeMs)}`;
++    // Content, not modified time: every job downloads the project's files afresh, so their times always differ and the
++    // whole cache was thrown away on each render. Program files outside the repo (the browser) keep the cheap stamp.
++    return !relative(root, file).startsWith('..') && !file.includes(`${sep}.tools${sep}`) ? sha(readFileSync(file)) : `${stat.size}:${Math.round(stat.mtimeMs)}`;
+   });
+ }
+ function walk(dir, skip, out = []) {
+diff --git a/pipeline/combine.mjs b/pipeline/combine.mjs
+index aa4edd7..b1fd1c0 100644
+--- a/pipeline/combine.mjs
++++ b/pipeline/combine.mjs
+@@ -160,8 +160,8 @@ export async function combineFootage(project, storyboard, scale, {only = null, s
+   // Each chunk is keyed on the code of the effects actually on it (pipeline/effect_stamps.py), not the whole effects files,
+   // so editing one effect re-makes only the chunks that effect is on. Without the per-effect fingerprints: the whole files.
+   const fx = effectStamps(project, [themeDir(), ...accents], effectsPython()), fxStamp = name => fx ? fx.effects[name] ?? fx.builtin : null;
+-  const engine = fx ? sha([W, H, fps, width, footage, fileStamp(footage), plan.look, plan.look && fxStamp(plan.look.name), fx.base, accents])
+-    : sha([W, H, fps, width, footage, fileStamp(footage), plan.look, passStamp(['pipeline/composite.py', 'library/_shared/effects_engine.py', 'library/_shared/lighting.py', 'library/_shared/signature.py', 'library/_shared/signature_kit.py'], [themeDir(), ...accents]), accents]);
++  const engine = fx ? sha([W, H, fps, width, storyboard.footage.file, fileStamp(footage), plan.look, plan.look && fxStamp(plan.look.name), fx.base, accents])
++    : sha([W, H, fps, width, storyboard.footage.file, fileStamp(footage), plan.look, passStamp(['pipeline/composite.py', 'library/_shared/effects_engine.py', 'library/_shared/lighting.py', 'library/_shared/signature.py', 'library/_shared/signature_kit.py'], [themeDir(), ...accents]), accents]);
+   const chunks = Array.from({length: Math.ceil(frames / SIZE)}, (_, n) => {
+     const first = n * SIZE, end = Math.min(frames, first + SIZE), made = [];
+     for (let i = first; i < end; i++) made.push([i, keys[i], under[i], layout ? layout[i] : plan.zoom[i], timeline.events.filter(e => e.start <= i && i < e.end).map(e => [e, fxStamp(e.effect)])]);
+diff --git a/pipeline/composite.py b/pipeline/composite.py
+index d842c13..3d99c6b 100644
+--- a/pipeline/composite.py
++++ b/pipeline/composite.py
+@@ -18,6 +18,7 @@ import json, math, os, subprocess, sys
+ from pathlib import Path
+ import cv2
+ import numpy as np
++cv2.setNumThreads(2)      # several of these processes run at once
+ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'library' / '_shared'))
+ from effects_engine import effect, smooth, load_theme
+ from lighting import person_mask
+@@ -104,8 +105,12 @@ def over(image, layer):
+     if layer is None: return image
+     if layer.shape[2] == 3: return layer
+     layer = two_tone(layer, image)          # a full-screen cutaway: the graphics frame has no see-through parts
++    x, y, bw, bh = cv2.boundingRect(layer[:, :, 3])          # most frames carry one small caption: blend only where something is drawn
++    if not bw: return image
++    box = (slice(y, y + bh), slice(x, x + bw)); layer = layer[box]
+     alpha = layer[:, :, 3:4].astype(np.float32) / 255
+-    return (image * (1 - alpha) + layer[:, :, :3] * alpha).astype(np.uint8)
++    out = image.copy(); out[box] = (image[box] * (1 - alpha) + layer[:, :, :3] * alpha).astype(np.uint8)
++    return out
+ 
+ def behind_person(image, layer, index):
+     """Lay the graphics marked "behind": "person" on the picture everywhere except where the person is (the person stays in front).

@@ -1,0 +1,14 @@
+.DS_Store
+__pycache__/
+.env*
+*.env
+*.key
+*.pem
+template/storyboard.json
+template/plan.json
+scripts/cutout
+scripts/person_matte
+*.mp4
+*.mov
+*.jpg
+*.png

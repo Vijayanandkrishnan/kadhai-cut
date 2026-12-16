@@ -1,0 +1,16 @@
+#!/usr/bin/env node
+// Install (or refresh) the Kadhai Cut theme in a running ContentSkills:  node scripts/install-theme.mjs
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+const here = dirname(fileURLToPath(import.meta.url)), root = join(here, '..');
+const call = (tool, args) => execFileSync(process.execPath, [join(here, 'cs.mjs'), `contentskills_${tool}`, JSON.stringify(args)], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+const { pieces, ...theme } = JSON.parse(readFileSync(join(root, 'theme/theme.json'), 'utf8'));
+const exists = call('list_themes', {}).includes(`"${theme.slug}"`);
+if (exists) { const { extends: _, ...change } = theme; call('update_theme', change); } else call('create_theme', theme);
+for (const p of pieces) {
+  call('save_piece', { slug: theme.slug, ...p, code: readFileSync(join(root, 'theme/pieces', `${p.itemId}.js`), 'utf8') });
+  console.log(`saved ${p.category}/${p.itemId}`);
+}
+console.log(`Theme "${theme.slug}" is ${exists ? 'updated' : 'installed'}.`);
