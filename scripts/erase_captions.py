@@ -69,7 +69,8 @@ if __name__ == '__main__':
     whole = len(sys.argv) < 5
     enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', '1080x1920', '-r', '30', '-i', 'pipe:0',
         *(['-i', src, '-map', '0:v', '-map', '1:a', '-c:a', 'copy'] if whole else []),
-        '-c:v', 'libx264', '-preset', 'fast', '-crf', '14', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', dst], stdin=subprocess.PIPE)
+        '-sws_flags', 'accurate_rnd+full_chroma_int', '-c:v', 'libx264', '-preset', 'fast', '-crf', '14', '-pix_fmt', 'yuv420p',      # accurate_rnd: saves drift greener without it
+        '-bsf:v', 'h264_metadata=colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1', '-movflags', '+faststart', dst], stdin=subprocess.PIPE)
     v.set(cv2.CAP_PROP_POS_FRAMES, a)
     with mp.get_context('spawn').Pool(5) as p:
         for lo, r in p.imap(work, [(src, i, min(z, i + step), n) for i in range(a, z, step)]):

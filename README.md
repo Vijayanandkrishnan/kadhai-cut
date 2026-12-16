@@ -26,7 +26,7 @@ The speaker stays full frame. Everything they name shows up for real: a photo st
 |---|---|
 | `theme/` | The theme and its two pieces, `sticker-pop` and `broll-clip` |
 | `template/` | A 24-second example storyboard that uses each signature move |
-| `scripts/` | Caption eraser, cut-out scenes, sticker baker, stock search, and save, frames and pre-render helpers |
+| `scripts/` | Colour fix for HDR phone takes, caption eraser, cut-out scenes, sticker baker, stock search, and save, frames and pre-render helpers |
 | `skill/` | `SKILL.md`: the full method, for Claude Code or another agent |
 | `patches/` | An optional ContentSkills fix that makes repeat renders faster |
 
@@ -43,6 +43,16 @@ swiftc -O scripts/person_matte.swift -o scripts/person_matte
 ```
 
 To use it with Claude Code, copy `skill/` to `.claude/skills/kadhai-cut/` and ask it to "kadhai cut this take".
+
+## Before you edit: fix the colour
+
+Many phones film in HDR. Edited as normal video, skin turns grey and slightly green. Run this on every new take first:
+
+```bash
+scripts/fix_colour.sh take.mp4 take-sdr.mp4
+```
+
+It converts HLG takes and copies normal ones unchanged. It stops on PQ takes, which need an SDR export. Better still, film with HDR off and without burned-in captions.
 
 ## Try the example
 

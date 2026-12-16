@@ -38,7 +38,8 @@ def compose(f, m):
     return (o * (1 - a) + p * a).astype(np.uint8)
 v = cv2.VideoCapture(src); n = int(v.get(7))
 enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{w}x{h}', '-r', '30', '-i', 'pipe:0', '-i', src, '-map', '0:v', '-map', '1:a?', '-c:a', 'copy',
-    '-c:v', 'libx264', '-preset', 'fast', '-crf', '14', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', dst], stdin=subprocess.PIPE)
+    '-sws_flags', 'accurate_rnd+full_chroma_int', '-c:v', 'libx264', '-preset', 'fast', '-crf', '14', '-pix_fmt', 'yuv420p',      # accurate_rnd: saves drift greener without it
+        '-bsf:v', 'h264_metadata=colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1', '-movflags', '+faststart', dst], stdin=subprocess.PIPE)
 with tempfile.TemporaryDirectory(dir=pathlib.Path(dst).parent) as d:
     for a, z in ranges: subprocess.run([HERE / 'person_matte', src, d, str(a), str(min(z, n))], check=True)
     from functools import lru_cache
