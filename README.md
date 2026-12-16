@@ -4,6 +4,8 @@ A reel editing style for people who talk to camera. *Kadhai* is Tamil for "story
 
 The speaker stays full frame. Everything they name shows up for real: a photo sticker with a price tag, a clip, or a giant word standing behind their head.
 
+![Six moments from a Kadhai Cut reel: headline hook, price-tag stickers, WHY? behind the head, an iceberg reveal, a cut-out scene on beige paper, and a spotlight ending](docs/preview.jpg)
+
 ## The look
 
 - **Full face, always.** No boxes, no cropped chin. Zooms stay under 1.05.
@@ -28,7 +30,7 @@ The speaker stays full frame. Everything they name shows up for real: a photo st
 | `skill/` | `SKILL.md`: the full method, for Claude Code or another agent |
 | `patches/` | An optional ContentSkills fix that makes repeat renders faster |
 
-No footage, photos or API keys are included. Bring your own.
+No footage, sticker photos or API keys are included. Bring your own.
 
 ## Set up
 
@@ -69,3 +71,5 @@ git -C /path/to/contentskills apply "$PWD/patches/contentskills-faster-renders.p
 ## Licence
 
 MIT, see [LICENSE](LICENSE). The theme builds on ContentSkills' Newsprint theme, and `patches/` changes ContentSkills code, © 2026 Blotato, also MIT: see [LICENSE-ContentSkills](LICENSE-ContentSkills). Kadhai Cut is not affiliated with Blotato.
+
+The preview image is not covered by the MIT licence: please don't reuse the presenter's likeness. Photos in it: elephant by [Mehmet Turgut Kirkgoz](https://www.pexels.com/photo/elephant-in-nature-16063217/), rope by [Engin Akyurt](https://www.pexels.com/photo/brown-rope-on-white-background-4554334/), iceberg by [Chris Spain](https://www.pexels.com/photo/majestic-iceberg-in-greenland-waters-33614460/), all on Pexels.

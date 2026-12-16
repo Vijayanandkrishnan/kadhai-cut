@@ -12,3 +12,4 @@ scripts/person_matte
 *.mov
 *.jpg
 *.png
+!docs/preview.jpg
