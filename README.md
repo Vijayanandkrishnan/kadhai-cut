@@ -66,6 +66,7 @@ The last line should be `Ready.` Then run `kc doctor` at any time to check the m
 | `PEXELS_KEY` | [pexels.com/api](https://www.pexels.com/api/) | Photos and video clips |
 | `UNSPLASH_ACCESS_KEY` | [unsplash.com/developers](https://unsplash.com/developers) (the Access Key) | Photos |
 | `PIXABAY_KEY` | [pixabay.com/api/docs](https://pixabay.com/api/docs/) | Photos (off by default, see Troubleshooting) |
+| `GROQ_KEY` | [console.groq.com](https://console.groq.com/keys) (free) | Speech-to-text for Tamil and other languages (`kc transcribe`) |
 
 Wikimedia Commons photos and Iconify icons need no key. Keys stay in that file, outside the repository, and are never uploaded.
 
@@ -129,6 +130,9 @@ Every tool runs through one command, `kc`. Run `kc help` for the list. Claude Co
 | Command | What it does |
 |---|---|
 | `kc rawcut analyse / review / render` | Finds pauses, repeated words, stammers and restarts. Opens a review page. Makes a frame-exact cut (lips stay in sync) with a source-to-output time map |
+| `kc transcribe take.mp4 work/asr` | Free speech-to-text for Tamil and other languages, a piece-by-piece check and a script table to correct |
+| `kc words script.md words.json --project <p>` | Your corrected script turned into timed caption words |
+| `kc status <p>` · `kc preview <p> 0-12` · `kc get <p> sections/` · `kc make <p> final.mp4` | Approval check, previews, downloads, and the final make (tagged and ready to post) |
 | `kc style sheet <kind> --take take.mp4` | Eight fresh style + look options, drawn over your own frame; `kc style looks` draws all 18 looks; `kc style use` records your choice |
 | `kc sticker "word" dir` | Searches Pexels, Unsplash and Wikimedia, cuts out every photo, refuses half subjects and tiny ones, ranks the rest, and keeps credits |
 | `kc sticker --icon mdi:clock-outline dir` | A plain icon from Iconify |

@@ -2,7 +2,9 @@
 # kc: run any Kadhai Cut tool with the repository's own Python, wherever you are.
 #   kc rawcut analyse take.mp4 work/rawcut      kc guard storyboard.json --footage f.mp4 --assets dir --fix
 #   kc sticker "elephant" work/stk              kc captions storyboard.json --footage f.mp4 --words w.json --auto
-#   kc style suggest finance                    kc fix <project> storyboard.json
+#   kc transcribe take.mp4 work/asr             kc words script.md words.json --project <p>
+#   kc style sheet founder --take take.mp4      kc fix <project> storyboard.json
+#   kc status <p>   kc preview <p> 0-12   kc get <p> sections/   kc make <p> final.mp4
 #   kc start   (ContentSkills with the fast settings)       kc look editorial   (install a look)
 #   kc doctor  (check this machine)             kc help
 set -e
@@ -19,6 +21,12 @@ case "$cmd" in
   captions) exec "$PY" "$S/caption_spots.py" "$@";;
   style)    exec "$PY" "$S/pick_style.py" "$@";;
   fix)      exec "$PY" "$S/quick_fix.py" "$@";;
+  transcribe) exec "$PY" "$S/transcribe.py" "$@";;
+  words)    exec "$PY" "$S/script_words.py" "$@";;
+  status)   exec "$PY" "$S/project.py" status "$@";;
+  preview)  exec "$PY" "$S/project.py" preview "$@";;
+  get)      exec "$PY" "$S/project.py" get "$@";;
+  make)     exec "$PY" "$S/project.py" make "$@";;
   erase)    exec "$PY" "$S/erase_captions.py" "$@";;
   scenes)   exec "$PY" "$S/cutout_scenes.py" "$@";;
   bake)     exec "$PY" "$S/bake_stickers.py" "$@";;
@@ -36,6 +44,6 @@ case "$cmd" in
   start)    cd "$CS_HOME" && JOB_TIMEOUT_MINUTES=${JOB_TIMEOUT_MINUTES:-120} CONTENTSKILLS_JOBS=${CONTENTSKILLS_JOBS:-6} CONTENTSKILLS_CACHE_MB=${CONTENTSKILLS_CACHE_MB:-5000} exec npm start;;
   doctor)   exec "$ROOT/setup.sh" --check;;
   home)     echo "$ROOT";;
-  help|"")  sed -n '2,7p' "$SELF" | sed 's/^# \{0,1\}//';;
+  help|"")  sed -n '2,9p' "$SELF" | sed 's/^# \{0,1\}//';;
   *)        echo "Unknown: $cmd (kc help)"; exit 1;;
 esac

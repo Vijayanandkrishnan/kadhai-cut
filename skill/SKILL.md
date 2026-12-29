@@ -1,68 +1,75 @@
 ---
 name: kadhai-cut
-description: Edit a talking-head take (Tamil, Tanglish or any language) into a finished reel - clean raw cut approved first, then a chosen style and look (13 styles such as Kadhai Cut, Proof Desk, Daily Series, Myth Buster, Countdown, Story Time; 18 looks; eight options drawn over the take every time), full-frame speaker, real whole-subject photo stickers, words that never hide behind the head, and fixes that redraw only the changed seconds. Uses free local tools (ContentSkills, Apple Vision, ffmpeg, free photo libraries). Triggers on "kadhai cut this", "edit this reel", "make a reel from this take".
+description: Edit a talking-head take (Tamil, Tanglish or any language) into a finished reel - free transcription and a by-ear script, clean raw cut approved first, then a style and look chosen from eight options drawn over the take (13 styles such as Kadhai Cut, Proof Desk, Daily Series, Myth Buster, Countdown, Story Time; 18 looks), captions at the bottom or above the head, full-frame speaker, real whole-subject photo stickers and emoji, medium-size words that never hide behind the head, and fixes that redraw only the changed seconds. Uses free local tools (ContentSkills, Apple Vision, ffmpeg, Groq's free speech model, free photo libraries). Triggers on "kadhai cut this", "edit this reel", "edit this video using this skill", "make a reel from this take".
 ---
 
 # Kadhai Cut
 
 Every tool runs through `kc` (on the PATH after setup; `kc home` prints the repository folder, `kc help` lists commands).
-**First time on a machine:** clone the repository and run `./setup.sh` (Homebrew tools, its own `.venv`, the Apple Vision tools, ContentSkills with the faster-renders patch, the keys file, `kc` and this skill). `kc doctor` checks a machine. Then `kc start` in a terminal left open (ContentSkills with the fast settings), and `./setup.sh` once more to install the 18 looks. Keys go in `~/.config/kadhai-cut/keys.env`.
+**First time on a machine:** clone the repository and run `./setup.sh` (Homebrew tools, its own `.venv`, the Apple Vision tools, ContentSkills with the faster-renders patch, the keys file, `kc` and this skill). `kc doctor` checks a machine. Then `kc start` in a terminal left open (ContentSkills with the fast settings), and `./setup.sh` once more to install the 18 looks. Free keys go in `~/.config/kadhai-cut/keys.env`: `PEXELS_KEY`, `UNSPLASH_ACCESS_KEY`, `GROQ_KEY` (speech), `PIXABAY_KEY` (optional). Never print, copy or commit them.
 
 ## Rules that do not bend
 1. **Never cut the face.** Hair, jaw and chin stay fully visible in every frame. No boxes around the head, no opaque panel over the chest. Remove the background if a scene needs space.
-2. **The raw cut comes first and the user approves it.** No graphics until the speech cut is approved. Never decorate a cut that is still changing.
+2. **The raw cut comes first and the user approves it.** No graphics until the speech cut is approved. Never decorate a cut that is still changing. If the analysis finds nothing to cut, say so and show the user the take as the raw cut anyway.
 3. **Nothing important hides behind the head.** A word behind the speaker may lose at most 6% of any letter at any moment; `kc guard` checks this and moves, shrinks or brings it forward.
 4. **Whole subjects only.** A sticker shows the complete object: never a half animal, a cut-off product or a head without a chin. `kc sticker` refuses those.
-5. **Show the real thing.** A named object, animal, place or number appears as a photo, clip or proof on the word that names it. Plain type alone is not enough. Meaning first: the picture must match what is said, not just the keyword.
-6. **A fresh look every reel.** Pick the style and look with the user from many options (`kc style sheet <kind> --take <take>`: eight pairs drawn over their own frame); never reuse the last reel's look or its signature moves.
-7. **Zoom 1.05 at most** on the speaker, one accent colour, at most one effect every 4 seconds, a visual change every 2 to 4 seconds (One Breath excepted).
-8. **Captions under the chin**, one line, one or two key words highlighted (bright yellow `#FFD600` or the look's accent; red only for a negative beat). Erase burned-in captions first; never hide them behind a panel.
-9. **No paid service without the user's yes.** Free sources only unless they agree. Keys live in `~/.config/kadhai-cut/keys.env`, never in a project or a repository.
-10. **Never use an English-only speech model on Tamil.** Use a multilingual model and correct the words by ear.
+5. **Show the real thing.** A named object, animal, place or number appears as a photo, clip, emoji or proof on the word that names it. Plain type alone is not enough. Meaning first: the picture must match what is said, not just the keyword.
+6. **Many options, a fresh look every reel.** Show the user eight style + look options drawn over their own frame (`kc style sheet`), never just two or three. Never reuse the last reels' looks or signature moves.
+7. **Medium text.** On-screen words are medium, not huge: keyword pills and stacked words about 66 to 105 px, a big word behind the head about 140 px (width 760 or less), lists about 54 px. Small labels (tags, sub-lines) at least 24 px tall. Go bigger only if the user asks.
+8. **Captions where the user chose:** bottom (under the chin), top (above the head) or mixed. One line, one or two words at a time, a key word highlighted (`#FFD600` or the look's accent; red only for a negative beat). Erase burned-in captions first; never hide them behind a panel.
+9. **Zoom 1.05 at most** on the speaker, one accent colour, at most one effect every 4 seconds, a visual change every 2 to 4 seconds (One Breath excepted).
+10. **No paid service without the user's yes.** Free sources only unless they agree (no AI image or video credits). Keys live only in `~/.config/kadhai-cut/keys.env`, never in a project or a repository.
+11. **Never use an English-only speech model on Tamil.** Use `kc transcribe` (multilingual), then write the words by ear.
+12. **The user approves the storyboard in ContentSkills. Never approve it for them.** Never put footage, stills of the user, or keys in the public repository.
 
 ## Steps
-1. **Look and fix colour.** `ffprobe` the take and make a contact sheet. Work at 1080x1920, 30 fps. Then `kc colour take.mp4 take-sdr.mp4` (HDR phone takes give grey-green skin otherwise).
-2. **Raw cut, approved.**
-   `kc rawcut analyse take-sdr.mp4 work/rawcut [--words words.json]` finds pauses (on by default), repeated words and stammers (from the words), and restarts (by sound, off unless very likely).
-   `kc rawcut review work/rawcut` opens a page: play with the cuts, click a row to hear it, tick or untick, press M twice to mark your own cut, Save.
-   `kc rawcut render work/rawcut` makes `rawcut.mp4` (cut on whole frames and samples, so lips stay in sync), `edl.json` (source to output times) and `words-rawcut.json`.
-   Show the user `rawcut.mp4` and wait for "approved". Keep the deletion list with the reason for each cut.
-3. **Choose the style and look: always give many options.** Run `kc style sheet <kind> --take <take.mp4>`: it lists eight fresh style + look pairs (best fits first, every look different, never the last three reels' looks) and draws them over a frame of the user's own take in `style-options.jpg`. Show the user that picture and the numbered list, every time, never just two or three. If none fits, `kc style looks --take <take.mp4>` draws all 18 looks, and `kc style list` names all 13 styles, so the user can mix any style with any look. The user picks; `kc style use <style> <look> <reel>` records it. Agree where captions go too: bottom, top (above the head) or mixed (`styles/catalog.json` → captions; each style has a default). The style sets the shape, moves and pace; the look is the ContentSkills theme (`kc-<look>`, or `kadhai-cut`; install a look once with `node scripts/install-theme.mjs --look <id>`).
-4. **Clean.** Burned-in white captions: `CAPTION_ROWS=1378-1498 kc erase rawcut.mp4 clean.mp4`. Cut-out scenes for comparisons and lists: `kc scenes clean.mp4 footage.mp4 4.0-10.0,27.7-32.9`.
-5. **Words.** Load `words-rawcut.json` (already shifted to the cut), check the spelling people use online (Tanglish for Tamil), one token per spoken word, and save with `contentskills_save_words`. Do not run a `cut` job on non-English speech.
+1. **Look and fix colour.** Work in a new folder (never change the original file). `ffprobe` the take; make a contact sheet (`ffmpeg -i take -vf "fps=1/2,scale=216:-2,tile=6x2" -frames:v 1 contact.jpg`). HLG/BT.2020 phone takes: `kc colour take.mp4 take-sdr.mp4` (otherwise grey-green skin). SDR takes: just scale to 1080x1920, 30 fps, tag bt709. The audio rate must split evenly into frames (48000 or 44100 at 30 fps).
+2. **Words.** `kc transcribe take.mp4 work/asr [--lang ta]` (Groq whisper-large-v3, free). It writes `words-asr.json`, `transcript.md` (a whole pass and a piece-by-piece pass: long takes make the whole pass skip or repeat lines, so trust the pieces) and a `script.md` table to fill. Write every line in Tanglish as actually said (the spelling people use online), mark unsure lines `(?)`, and show the table to the user to correct. Then `kc words script.md words.json --project <p>` shares each line's time over its words and saves them. Never run a `cut` job on non-English speech.
+3. **Raw cut, approved.**
+   `kc rawcut analyse take.mp4 work/rawcut --words work/asr/words-asr.json` finds pauses, repeated words, stammers and restarts. Check a suspected repeat by transcribing that stretch alone: the speech model often invents repeats.
+   `kc rawcut review work/rawcut` opens a page: play with the cuts, click a row to hear it, tick or untick, press M twice to mark your own cut, Save. (Port 8765; pass `--port` if busy.)
+   `kc rawcut render work/rawcut` makes `rawcut.mp4` (cut on whole frames and samples, lips stay in sync), `edl.json` and `words-rawcut.json`. Shift `script.md` times with `edl.json` if anything was cut.
+   Show the user `rawcut.mp4` and wait for "approved".
+4. **Choose the style, look and captions: always many options.** `kc style sheet <kind> --take take.mp4` lists eight fresh style + look pairs (best fits first, every look different, never the last three reels' looks) and draws them over a frame of the take in `style-options.jpg`. Show the picture and the numbered list. If none fits, `kc style looks --take take.mp4` draws all 18 looks and `kc style list` names all 13 styles; any style goes with any look. Ask where captions go: bottom, top or mixed (top suits takes with empty wall above the head). Record the pick: `kc style use <style> <look> <reel>`. The look's theme is `kc-<look>` (or `kadhai-cut`); install a missing one with `kc look <id>`.
+5. **Project.** `kc cs contentskills_create_project '{"name":"<p>"}'`, `kc upload <p> rawcut.mp4` (files go to `assets/`), `kc words script.md words.json --project <p>`. Clean first if needed: burned-in captions `CAPTION_ROWS=1378-1498 kc erase in.mp4 clean.mp4`; cut-out scenes `kc scenes clean.mp4 footage.mp4 4.0-10.0`.
 6. **Pictures.** One per named thing, chosen for meaning.
-   Stickers: `kc sticker "elephant" work/stk/elephant` searches Pexels, Unsplash and Wikimedia (`--sources ...,pixabay` too, when Pixabay allows downloads), cuts out every photo, rejects half subjects and tiny ones, ranks by size and clean background, and draws `sheet.jpg`. Look at the sheet, take the best, then `kc bake cut.png hero.png 560`.
-   Icons: `kc sticker --icon mdi:clock-outline work/stk/icons`. Clips: `kc stock video "..."`, then `kc clips`.
-   Keep a credits ledger: `candidates.json` holds each picture's page, author and licence.
-7. **Storyboard.** Copy `$(kc home)/template/build_storyboard.py`; shape it the way the chosen style says. Labels start on the exact word time. Then guard the layout:
-   `kc guard storyboard.json --footage footage.mp4 --assets <project assets> --fix` (person measured from the footage, five frames a second, cached). It must end with no HIDDEN lines. Save: `kc save <project> <file>`.
-   **Caption position:** for "top" or "mixed", keep the band above the head free of graphics in those stretches, then `kc captions storyboard.json --footage footage.mp4 --words words.json --top` (or `--auto`, or `--at 14.2-16.4,40-44`; `--clear` puts them back). It sets the height from the real head top, changes only in pauses, and refuses stretches under 2 s or where a graphic sits.
-8. **Look at frames.** `kc frames <project> 1,3,6 sheet.jpg` (12 moments at most). Check every face, caption, sticker and label by eye.
-9. **Pre-draw.** `kc prerender <project> storyboard.json` (sections of 20 s or less).
-10. **Make.** The user approves the storyboard in ContentSkills. Never approve it for them. Run `make`, tag the new `out/cut.mp4` with `kc colour --tag cut.mp4 final-v1.mp4`, and watch it with sound. Export versions (`-v1`, `-v2`, …) and note beside each what changed.
+   Photo stickers: `kc sticker "laptop" work/stk/laptop` (Pexels, Unsplash, Wikimedia; rejects half and tiny subjects; draws `sheet.jpg`; retries "<word> isolated"). Look at the sheets, pick, then `kc bake stk/laptop/cut/NN.png assets/laptop-baked.png 340` and upload. Use `"src"`, `"baked": true, "pad": 94` on `overlays/sticker-pop`.
+   Emoji and icons: `kc sticker --icon fluent-emoji-flat:chart-increasing work/icons` (colour emoji) or `--icon mdi:clock` (white line icon). It writes a PNG: **use the PNG; the renderer shows SVG as a broken image.** Use it with `overlays/emoji-pop` `{"image": ".../assets/x.png"}`.
+   Clips: `kc stock video "..."`, then `kc clips`. Keep a credits file from each `candidates.json` (page, author, licence) beside the delivery.
+7. **Storyboard.** Copy `$(kc home)/template/build_storyboard.py` (bottom captions) or `template/top-captions-example.py` (top captions, Proof Desk style); shape it the way the chosen style says. Labels start on the exact word time. Read the look's pieces and their props first (`~/contentskills/library/themes/<base>/overlays/pieces/*.js`, the comment at the top of each).
+   The plan (`plan.json`) must give **every beat a `piece`**, mix at least three kinds (talk, text, ui, object, demo, diagram, chart), have at least three picture beats (object, ui, demo…), never three text beats in a row, and land something new every 1 to 1.5 s. Words-only pieces (slot-word, ghost-stack) are kind `text`, not `ui`.
+   Save it: `kc save <p> storyboard.json` (or `contentskills_save_storyboard` with `expectedRevision`), and fix every problem it lists.
+8. **Captions and layout guard.**
+   Top or mixed: keep the band just above the head free (graphics above y ~700, stickers on the wall beside the speaker), then `kc captions storyboard.json --footage take.mp4 --words words.json --top` (or `--auto`, or `--at 14.2-16.4`; `--clear` for bottom). It measures the real head top, joins short sentences, covers the start and end, and gives way where a graphic sits in the band; move that graphic up if you want captions there.
+   Then `kc guard storyboard.json --footage take.mp4 --assets assets --fix`: it must end with no HIDDEN lines. Save again.
+9. **Preview and look at frames.** `kc preview <p> 0-12 12-23.07` (20 s or less a piece), `kc get <p> sections/ work/prev`, then pull frames with ffmpeg (a piece file starts at the half-second before its range). Check every face, caption, sticker, emoji and label by eye; fix and re-check before asking the user.
+10. **Approve and make.** Send the user the project link (`http://localhost:3000/projects/<p>`) with a short beat-by-beat summary, and wait. `kc status <p>` must say APPROVED. If the user says they approved but it does not, they pressed Approve on a page opened before the last save: ask them to reload and press again. Then `kc make <p> deliverables/<reel>/<reel>-final.mp4` (makes, downloads, tags bt709, faststart, fetches `qa.png`). Look at frames of the final, send it, keep each version (`-v2`, …) and note what changed.
 
 ## Changes after the first make: redraw only what changed
-Edit the storyboard, then `kc fix <project> storyboard.json [--plan plan.json]`. It compares against the saved storyboard, saves the edit, and previews only the changed seconds (a moved word costs about a minute; an untouched second costs nothing). The user approves, and `make` reuses every unchanged half-second from the cache (about a minute for 70 s). Use `--dry` to see what would change first. Run the layout guard again if anything behind the speaker moved.
+Edit the build script, rebuild, re-run captions and guard, then `kc fix <p> storyboard.json [--plan plan.json]`. It compares against the saved storyboard, saves, and previews only the changed seconds (a moved word costs about a minute). Use `--dry` first to see the plan. The change needs a fresh approval (reload first), then `kc make` reuses every unchanged half-second (about a minute).
 
 ## Sound
-Voice at about -14 LUFS, true peak at -1 dBTP or lower. Sound effects only on real beats (a sticker landing, a reveal, a snap), never on every caption. Music, if any, ducks under the voice and drops out on the key line.
+Voice at about -14 LUFS, true peak at -1 dBTP or lower. Sound effects only on real beats (a sticker landing, a reveal, a stamp, a tap), never on every caption. Music, if any, ducks under the voice and drops out on the key line.
 
 ## Placement (1080x1920)
 | Thing | Where |
 |---|---|
-| Headline | y 222, size 82 or less |
-| Keyword slam | y 250, `maxSize` 140 |
-| Stickers with price tags | centre y 390 to 600, label y 300; the guard lifts them clear of the head |
-| Big word behind the head | starts at y 560, size 300; the guard lowers size or lifts it per take |
+| Captions, bottom | style `column` or the look's own, `captionPlacement: "fixed"`, about y 1520 to 1620 |
+| Captions, top | `kc captions --top` puts them about 30 px above the hair (y ~790 for a seated take with the head top at y ~870) |
+| Keyword pills, stacked words (top-caption reels) | centre y 380 to 560, size 66 to 105 |
+| Lists, tags, credits | top-left, y 250 to 560 |
+| Stickers and emoji beside the speaker | on the empty wall side, centre about (235, 1130), 300 px; the guard lifts them clear of the head |
+| Big word behind the head | y 560 to 580, size about 140, width 760 or less; the guard shrinks or lifts it per take |
+| Headline (bottom-caption reels) | y 222, size 82 or less |
 | Full-screen photo or clip | `cutaway: true` with the full-frame `region` |
-| Captions | style `column`, `captionPlacement: "fixed"`, about y 1520 to 1620 |
 
 ## Known traps
-- Check skin against the converted take at three moments before the final make. Grey or green skin means the colour step was missed.
-- The `captions-heard` check uses an English model, so it fails on Tamil speech. Check captions by eye.
-- Live SVG filters make every frame slow. Bake stickers and black-and-white clips first.
+- Grey or green skin: the colour step was missed. Check skin at three moments before the final make.
+- The `captions-heard` QA check uses an English model: it FAILs on Tamil and Tanglish and the video is still made. A `face-tracking` WARN is harmless when `kc guard` passed. Small-text WARNs mean a label is under 24 px: raise it.
+- SVG images (icons, emoji) render as broken pictures: always PNG.
+- Pieces whose `y` is their centre (big-word, ghost-stack, slot-word, stat, fx-tap, emoji-pop) reach about half their size above and below `y`.
+- The speech model's whole-take pass skips stretches and invents repeats: confirm with the piece-by-piece pass before cutting anything.
+- Live SVG filters make every frame slow: bake stickers and black-and-white clips first.
 - Full-screen pieces without a `region` come out tiny.
-- Preview files start at the half-second before the range asked for; allow for that when pulling frames.
-- ContentSkills runs one job per project at a time; `kc fix` queues its pieces.
-- A make writes the new video to `out/cut.mp4` and renames the previous one `out/cut-vN.mp4`: deliver `cut.mp4`.
-- The `captions-heard` FAIL on a Tamil make is the English-model false alarm; the video is still made.
+- ContentSkills runs one job per project at a time; `kc fix` and `kc preview` queue their pieces.
+- A make writes `out/cut.mp4` and renames the previous one `out/cut-vN.mp4`; `kc make` always delivers the new one.

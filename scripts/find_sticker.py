@@ -131,14 +131,32 @@ def sheet(cands, path):
     cv2.imwrite(str(path), np.vstack([np.hstack(cells[r:r + 4]) for r in range(0, len(cells), 4)]), [cv2.IMWRITE_JPEG_QUALITY, 85])
 
 
+def svg_to_png(svg, png, size=512):
+    """The video renderer does not draw SVG files: draw the icon to a transparent PNG with headless Chrome."""
+    import os, subprocess
+    chrome = next((c for c in ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/Applications/Chromium.app/Contents/MacOS/Chromium'] if os.path.exists(c)), None)
+    if not chrome: return False
+    page = svg.with_suffix('.html')
+    page.write_text(f"<html><body style='margin:0;background:transparent'><img src='{svg.name}' style='width:{size}px;height:{size}px;display:block'></body></html>")
+    subprocess.run([chrome, '--headless=new', '--disable-gpu', '--hide-scrollbars', '--default-background-color=00000000', f'--window-size={size},{size}',
+                    f'--screenshot={png.resolve()}', f'file://{page.resolve()}'], capture_output=True)
+    page.unlink(missing_ok=True)
+    return png.exists()
+
+
 def icon(name, out):
+    """An Iconify icon (e.g. mdi:clock for a white line icon, fluent-emoji-flat:chart-increasing for a colour emoji) as SVG and PNG."""
     pre, nm = name.split(':', 1)
-    svg = urllib.request.urlopen(urllib.request.Request(f'https://api.iconify.design/{pre}/{nm}.svg?height=512&color=%23ffffff', headers=UA), timeout=20).read()
-    (out / f'{pre}-{nm}.svg').write_bytes(svg)
+    colour = '' if 'emoji' in pre or pre in ('noto', 'twemoji', 'openmoji', 'logos', 'flat-color-icons') else '&color=%23ffffff'
+    svg = urllib.request.urlopen(urllib.request.Request(f'https://api.iconify.design/{pre}/{nm}.svg?height=512{colour}', headers=UA), timeout=20).read()
+    sp = out / f'{pre}-{nm}.svg'; sp.write_bytes(svg); png = sp.with_suffix('.png')
+    made = svg_to_png(sp, png)
     meta = get(f'https://api.iconify.design/collection?prefix={pre}&info=1').get('info', {})
-    json.dump([{'src': 'iconify', 'cut': str(out / f'{pre}-{nm}.svg'), 'page': f'https://icon-sets.iconify.design/{pre}/{nm}/', 'author': meta.get('author', {}).get('name', ''),
-                'licence': meta.get('license', {}).get('title', 'see page')}], open(out / 'candidates.json', 'w'), indent=1)
-    print(out / f'{pre}-{nm}.svg', '·', meta.get('license', {}).get('title', ''))
+    led = out / 'candidates.json'; rows = json.load(open(led)) if led.exists() else []
+    rows = [r for r in rows if r.get('page') != f'https://icon-sets.iconify.design/{pre}/{nm}/'] + [{'src': 'iconify', 'cut': str(png if made else sp),
+            'page': f'https://icon-sets.iconify.design/{pre}/{nm}/', 'author': meta.get('author', {}).get('name', ''), 'licence': meta.get('license', {}).get('title', 'see page')}]
+    json.dump(rows, open(led, 'w'), indent=1)
+    print(png if made else f'{sp} (no Chrome: convert to PNG before use; the renderer skips SVG)', '·', meta.get('license', {}).get('title', ''))
 
 
 KEYS = keys()
