@@ -12,7 +12,7 @@ page, author and licence for the credits ledger). Pick one: candidates.json[i]['
 Rules: the subject must not touch the photo's edge (no half bodies), must fill at least 5% of the photo, and a busy
 background counts against it (trees or people in front of the subject break the cut-out).
 """
-import argparse, json, os, subprocess, sys, urllib.parse, urllib.request
+import argparse, json, os, ssl, subprocess, sys, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import numpy as np
@@ -20,6 +20,11 @@ import cv2
 
 HERE = Path(__file__).resolve().parent
 UA = {'User-Agent': 'kadhai-cut/1.0 (video editing tool)'}
+try:                     # python.org Python has no certificates of its own: use certifi's, so HTTPS works on a fresh Mac
+    import certifi
+    _ctx = ssl.create_default_context(cafile=certifi.where())
+    urllib.request.install_opener(urllib.request.build_opener(urllib.request.HTTPSHandler(context=_ctx)))
+except ImportError: pass
 
 
 def keys():
@@ -153,6 +158,15 @@ if __name__ == '__main__':
         try: found += SOURCES[s.strip()](a.query, a.n, KEYS, a.orientation)
         except Exception as e: print(f'{s}: skipped ({e.__class__.__name__})', file=sys.stderr)
     with ThreadPoolExecutor(6) as ex: cands = list(ex.map(lambda ic: process(ic[0], ic[1], out), enumerate(found)))
+    if sum(bool(c.get('ok')) for c in cands) < 2:          # close-ups and flat-lays: look for whole, isolated shots too
+        more, q2 = [], f'{a.query} isolated'
+        for s in a.sources.split(','):
+            try: more += SOURCES[s.strip()](q2, a.n, KEYS, a.orientation)
+            except Exception: pass
+        seen = {c['url'] for c in found}; more = [c for c in more if c['url'] not in seen]
+        with ThreadPoolExecutor(6) as ex: cands += list(ex.map(lambda ic: process(len(found) + ic[0], ic[1], out), enumerate(more)))
+        found += more
+    if not found: sys.exit('No photos found (no keys in ~/.config/kadhai-cut/keys.env, or no internet).')
     cands.sort(key=lambda c: (not c.get('ok'), -c.get('score', -9)))
     for c in cands: c.pop('track', None)
     json.dump(cands, open(out / 'candidates.json', 'w'), indent=1, ensure_ascii=False)
