@@ -10,7 +10,7 @@ These are for an AI coding agent (Claude Code, Codex, Cursor, Gemini CLI or simi
    - If it stops because `swiftc` is missing, ask the user to run `xcode-select --install` and finish the dialog that opens, then run `./setup.sh` again.
    - If it says `~/.local/bin` is not on the PATH, add `export PATH="$HOME/.local/bin:$PATH"` to `~/.zshrc`. Tell the user you did, and use the full path `~/.local/bin/kc` for the rest of this session.
 4. **Start ContentSkills** in the background and leave it running: `~/.local/bin/kc start`. Wait until `http://localhost:4100/mcp` answers (`curl -s -m 2 -o /dev/null http://localhost:4100/mcp`). The first start can take several minutes. If ports 3000, 4000 or 4100 are already used by another ContentSkills, use that one.
-5. **Run `./setup.sh` again.** With ContentSkills up, it installs the Kadhai Cut theme and the 12 looks, and ends with `Ready.`
+5. **Run `./setup.sh` again.** With ContentSkills up, it installs the Kadhai Cut theme and the 18 looks, and ends with `Ready.`
 6. **Check with `~/.local/bin/kc doctor`** and report each line that is not `ok`.
 7. **Keys.** Tell the user where the keys file is (`~/.config/kadhai-cut/keys.env`) and where to get free keys (Pexels, Unsplash, and optionally Pixabay; links are in the file and the README). Ask the user to paste the keys into the file themselves. Never ask for keys in chat, never type keys into any file or form, and never print the file's contents.
 8. **Finish** by telling the user: open `http://localhost:3000`, keep the ContentSkills window open while editing, and say "kadhai cut this <path to take>" to make a reel.

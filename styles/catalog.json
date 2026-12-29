@@ -128,6 +128,157 @@
    "pace": "almost no cuts besides the raw cut",
    "graphics": "minimal",
    "captions": "bottom"
+  },
+  {
+   "id": "daily-series",
+   "name": "Daily Series",
+   "for": [
+    "series",
+    "founder",
+    "education",
+    "personal-branding",
+    "business"
+   ],
+   "shape": "episode tag 0-1s, the one lesson, how you apply it, the result or the plan, tomorrow teaser",
+   "moves": [
+    "episode counter that ticks up",
+    "one-line lesson card",
+    "applied-today checklist",
+    "tomorrow teaser chip at the end"
+   ],
+   "pace": "a visual change every 2-3 s",
+   "graphics": "medium",
+   "captions": "top"
+  },
+  {
+   "id": "myth-buster",
+   "name": "Myth Buster",
+   "for": [
+    "finance",
+    "health",
+    "tech",
+    "education",
+    "real-estate",
+    "business"
+   ],
+   "shape": "the myth said out loud, stamp it, the truth with one proof, what to do instead",
+   "moves": [
+    "reject stamp on the myth",
+    "truth card slides over it",
+    "one number that proves it",
+    "do-this-instead list"
+   ],
+   "pace": "fast; the stamp lands on the beat",
+   "graphics": "high at the stamp, low after",
+   "captions": "mixed"
+  },
+  {
+   "id": "countdown",
+   "name": "Countdown",
+   "for": [
+    "education",
+    "tips",
+    "products",
+    "travel",
+    "business",
+    "tech"
+   ],
+   "shape": "promise the count, items from least to best, best one last, ask",
+   "moves": [
+    "numbered tile flips per item",
+    "progress dots along the edge",
+    "real-object sticker per item",
+    "the best one gets a glow"
+   ],
+   "pace": "one item every 3-5 s",
+   "graphics": "medium",
+   "captions": "top"
+  },
+  {
+   "id": "hot-take",
+   "name": "Hot Take",
+   "for": [
+    "opinion",
+    "founder",
+    "business",
+    "culture",
+    "tech"
+   ],
+   "shape": "the claim in the first second, why most people disagree, your reason, the question back to them",
+   "moves": [
+    "huge claim word behind the head",
+    "agree / disagree poll bar",
+    "punch-in on the key word",
+    "comment bubble with the question"
+   ],
+   "pace": "fast punch-ins, little else",
+   "graphics": "low",
+   "captions": "bottom"
+  },
+  {
+   "id": "before-after",
+   "name": "Before After",
+   "for": [
+    "results",
+    "fitness",
+    "makeup",
+    "interiors",
+    "business",
+    "repair"
+   ],
+   "shape": "the after first, rewind to before, the three changes, the after again with numbers",
+   "moves": [
+    "swipe slider between before and after",
+    "rewind effect to the start",
+    "three-step change list",
+    "number counts up on the after"
+   ],
+   "pace": "slow on the reveal, quick in between",
+   "graphics": "medium",
+   "captions": "bottom"
+  },
+  {
+   "id": "story-time",
+   "name": "Story Time",
+   "for": [
+    "story",
+    "culture",
+    "history",
+    "true-crime",
+    "devotional",
+    "motivation"
+   ],
+   "shape": "a cold open on the strangest moment, set the scene, the turn, the meaning",
+   "moves": [
+    "dark grade on the cold open",
+    "archive still or map behind the head",
+    "timeline that draws as the story moves",
+    "one quote card at the meaning"
+   ],
+   "pace": "slower; let lines breathe",
+   "graphics": "low to medium",
+   "captions": "bottom or mixed"
+  },
+  {
+   "id": "explainer-board",
+   "name": "Explainer Board",
+   "for": [
+    "education",
+    "finance",
+    "tech",
+    "science",
+    "exam"
+   ],
+   "shape": "the question, draw the idea step by step, one example, the rule to remember",
+   "moves": [
+    "diagram drawn stroke by stroke",
+    "step flow arrows",
+    "worked example card",
+    "rule box at the end"
+   ],
+   "pace": "follow the drawing",
+   "graphics": "high",
+   "captions": "top"
   }
  ],
  "looks": [
@@ -140,7 +291,11 @@
    "for": [
     "kadhai-cut",
     "proof-desk",
-    "walkthrough"
+    "walkthrough",
+    "daily-series",
+    "myth-buster",
+    "story-time",
+    "explainer-board"
    ],
    "big_word": "overlays/big-word"
   },
@@ -153,7 +308,10 @@
    "for": [
     "kadhai-cut",
     "one-breath",
-    "true-reveal"
+    "true-reveal",
+    "daily-series",
+    "hot-take",
+    "story-time"
    ]
   },
   {
@@ -164,7 +322,11 @@
    "summary": "Frosted dark glass cards, a soft accent glow, big tabular numbers.",
    "for": [
     "proof-desk",
-    "walkthrough"
+    "walkthrough",
+    "daily-series",
+    "countdown",
+    "before-after",
+    "explainer-board"
    ],
    "big_word": "overlays/big-word"
   },
@@ -176,7 +338,10 @@
    "summary": "Near-black terminal look with one acid-lime accent and mono readouts.",
    "for": [
     "proof-desk",
-    "kadhai-cut"
+    "kadhai-cut",
+    "daily-series",
+    "myth-buster",
+    "hot-take"
    ],
    "big_word": "overlays/big-word"
   },
@@ -189,7 +354,10 @@
    "for": [
     "hands-and-hero",
     "kadhai-cut",
-    "true-reveal"
+    "true-reveal",
+    "countdown",
+    "story-time",
+    "explainer-board"
    ]
   },
   {
@@ -201,7 +369,9 @@
    "for": [
     "hands-and-hero",
     "true-reveal",
-    "walkthrough"
+    "walkthrough",
+    "daily-series",
+    "before-after"
    ]
   },
   {
@@ -213,7 +383,10 @@
    "for": [
     "proof-desk",
     "walkthrough",
-    "one-breath"
+    "one-breath",
+    "daily-series",
+    "before-after",
+    "explainer-board"
    ]
   },
   {
@@ -225,7 +398,9 @@
    "for": [
     "true-reveal",
     "one-breath",
-    "hands-and-hero"
+    "hands-and-hero",
+    "hot-take",
+    "before-after"
    ]
   },
   {
@@ -236,7 +411,9 @@
    "summary": "Flat primary panels, halftone dots, shouted lettering and speech balloons.",
    "for": [
     "kadhai-cut",
-    "hands-and-hero"
+    "hands-and-hero",
+    "myth-buster",
+    "countdown"
    ]
   },
   {
@@ -247,7 +424,8 @@
    "summary": "Black-and-white photos on torn sheets, crimson brush labels, dates in boxes.",
    "for": [
     "kadhai-cut",
-    "one-breath"
+    "one-breath",
+    "story-time"
    ]
   },
   {
@@ -258,7 +436,10 @@
    "summary": "Photocopied street poster: soot black, bone paper, hot red-orange, stamps and marker.",
    "for": [
     "kadhai-cut",
-    "hands-and-hero"
+    "hands-and-hero",
+    "myth-buster",
+    "hot-take",
+    "story-time"
    ]
   },
   {
@@ -269,7 +450,81 @@
    "summary": "Thin lines of light on near-black teal haze; red marks a cause, blue the result.",
    "for": [
     "proof-desk",
-    "one-breath"
+    "one-breath",
+    "countdown"
+   ]
+  },
+  {
+   "id": "modern",
+   "name": "Ember Modern",
+   "theme": "kc-modern",
+   "base": "modern",
+   "summary": "Near-black charcoal with full-bleed pictures and one ember orange; fast editorial opener.",
+   "for": [
+    "hot-take",
+    "countdown",
+    "daily-series",
+    "myth-buster"
+   ]
+  },
+  {
+   "id": "horror",
+   "name": "Bone Horror",
+   "theme": "kc-horror",
+   "base": "horror",
+   "summary": "Near-black slate, bone-white condensed capitals, one blood-rose accent; slow title-sequence dread.",
+   "for": [
+    "story-time",
+    "myth-buster"
+   ]
+  },
+  {
+   "id": "futuristic",
+   "name": "Cyan Sci-Fi",
+   "theme": "kc-futuristic",
+   "base": "futuristic",
+   "summary": "Thin glowing cyan line-work, notched frames, corner brackets and mono readouts on deep black.",
+   "for": [
+    "proof-desk",
+    "explainer-board",
+    "countdown"
+   ]
+  },
+  {
+   "id": "minimal",
+   "name": "Quiet Minimal",
+   "theme": "kc-minimal",
+   "base": "minimal",
+   "summary": "Near-black canvas, one hero object centred, Inter and one cobalt accent; calm and premium.",
+   "for": [
+    "one-breath",
+    "hands-and-hero",
+    "before-after",
+    "hot-take"
+   ]
+  },
+  {
+   "id": "psychedelic",
+   "name": "UV Poster",
+   "theme": "kc-psychedelic",
+   "base": "psychedelic",
+   "summary": "Deep navy blacklight poster with acid-yellow type and painted skies; loud and playful.",
+   "for": [
+    "countdown",
+    "story-time",
+    "hot-take"
+   ]
+  },
+  {
+   "id": "chalkboard",
+   "name": "Chalk Explainer",
+   "theme": "kc-chalkboard",
+   "base": "chalkboard",
+   "summary": "Green slate, chalk handwriting and yellow chalk underlines; a classroom explainer.",
+   "for": [
+    "explainer-board",
+    "daily-series",
+    "myth-buster"
    ]
   }
  ],

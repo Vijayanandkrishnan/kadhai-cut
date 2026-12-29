@@ -1,12 +1,12 @@
 ---
 name: kadhai-cut
-description: Edit a talking-head take (Tamil, Tanglish or any language) into a finished reel - clean raw cut approved first, then a chosen style and look (Kadhai Cut, Proof Desk, Walkthrough, True Reveal, Hands and Hero, One Breath; 12 looks), full-frame speaker, real whole-subject photo stickers, words that never hide behind the head, and fixes that redraw only the changed seconds. Uses free local tools (ContentSkills, Apple Vision, ffmpeg, free photo libraries). Triggers on "kadhai cut this", "edit this reel", "make a reel from this take".
+description: Edit a talking-head take (Tamil, Tanglish or any language) into a finished reel - clean raw cut approved first, then a chosen style and look (13 styles such as Kadhai Cut, Proof Desk, Daily Series, Myth Buster, Countdown, Story Time; 18 looks; eight options drawn over the take every time), full-frame speaker, real whole-subject photo stickers, words that never hide behind the head, and fixes that redraw only the changed seconds. Uses free local tools (ContentSkills, Apple Vision, ffmpeg, free photo libraries). Triggers on "kadhai cut this", "edit this reel", "make a reel from this take".
 ---
 
 # Kadhai Cut
 
 Every tool runs through `kc` (on the PATH after setup; `kc home` prints the repository folder, `kc help` lists commands).
-**First time on a machine:** clone the repository and run `./setup.sh` (Homebrew tools, its own `.venv`, the Apple Vision tools, ContentSkills with the faster-renders patch, the keys file, `kc` and this skill). `kc doctor` checks a machine. Then `kc start` in a terminal left open (ContentSkills with the fast settings), and `./setup.sh` once more to install the 12 looks. Keys go in `~/.config/kadhai-cut/keys.env`.
+**First time on a machine:** clone the repository and run `./setup.sh` (Homebrew tools, its own `.venv`, the Apple Vision tools, ContentSkills with the faster-renders patch, the keys file, `kc` and this skill). `kc doctor` checks a machine. Then `kc start` in a terminal left open (ContentSkills with the fast settings), and `./setup.sh` once more to install the 18 looks. Keys go in `~/.config/kadhai-cut/keys.env`.
 
 ## Rules that do not bend
 1. **Never cut the face.** Hair, jaw and chin stay fully visible in every frame. No boxes around the head, no opaque panel over the chest. Remove the background if a scene needs space.
@@ -14,7 +14,7 @@ Every tool runs through `kc` (on the PATH after setup; `kc home` prints the repo
 3. **Nothing important hides behind the head.** A word behind the speaker may lose at most 6% of any letter at any moment; `kc guard` checks this and moves, shrinks or brings it forward.
 4. **Whole subjects only.** A sticker shows the complete object: never a half animal, a cut-off product or a head without a chin. `kc sticker` refuses those.
 5. **Show the real thing.** A named object, animal, place or number appears as a photo, clip or proof on the word that names it. Plain type alone is not enough. Meaning first: the picture must match what is said, not just the keyword.
-6. **A fresh look every reel.** Pick the style and look with the user (`kc style suggest <kind>`); never reuse the last reel's look or its signature moves.
+6. **A fresh look every reel.** Pick the style and look with the user from many options (`kc style sheet <kind> --take <take>`: eight pairs drawn over their own frame); never reuse the last reel's look or its signature moves.
 7. **Zoom 1.05 at most** on the speaker, one accent colour, at most one effect every 4 seconds, a visual change every 2 to 4 seconds (One Breath excepted).
 8. **Captions under the chin**, one line, one or two key words highlighted (bright yellow `#FFD600` or the look's accent; red only for a negative beat). Erase burned-in captions first; never hide them behind a panel.
 9. **No paid service without the user's yes.** Free sources only unless they agree. Keys live in `~/.config/kadhai-cut/keys.env`, never in a project or a repository.
@@ -27,7 +27,7 @@ Every tool runs through `kc` (on the PATH after setup; `kc home` prints the repo
    `kc rawcut review work/rawcut` opens a page: play with the cuts, click a row to hear it, tick or untick, press M twice to mark your own cut, Save.
    `kc rawcut render work/rawcut` makes `rawcut.mp4` (cut on whole frames and samples, so lips stay in sync), `edl.json` (source to output times) and `words-rawcut.json`.
    Show the user `rawcut.mp4` and wait for "approved". Keep the deletion list with the reason for each cut.
-3. **Choose the style and look.** `kc style suggest <finance|real-estate|makeup|small-business|story|opinion…>` gives three fresh combinations; the user picks; `kc style use <style> <look> <reel>` records it. Agree where captions go too: bottom, top (above the head) or mixed (`styles/catalog.json` → captions; each style has a default). The style sets the shape, moves and pace (`styles/catalog.json`); the look is the ContentSkills theme (`kc-<look>`, or `kadhai-cut`).
+3. **Choose the style and look: always give many options.** Run `kc style sheet <kind> --take <take.mp4>`: it lists eight fresh style + look pairs (best fits first, every look different, never the last three reels' looks) and draws them over a frame of the user's own take in `style-options.jpg`. Show the user that picture and the numbered list, every time, never just two or three. If none fits, `kc style looks --take <take.mp4>` draws all 18 looks, and `kc style list` names all 13 styles, so the user can mix any style with any look. The user picks; `kc style use <style> <look> <reel>` records it. Agree where captions go too: bottom, top (above the head) or mixed (`styles/catalog.json` → captions; each style has a default). The style sets the shape, moves and pace; the look is the ContentSkills theme (`kc-<look>`, or `kadhai-cut`; install a look once with `node scripts/install-theme.mjs --look <id>`).
 4. **Clean.** Burned-in white captions: `CAPTION_ROWS=1378-1498 kc erase rawcut.mp4 clean.mp4`. Cut-out scenes for comparisons and lists: `kc scenes clean.mp4 footage.mp4 4.0-10.0,27.7-32.9`.
 5. **Words.** Load `words-rawcut.json` (already shifted to the cut), check the spelling people use online (Tanglish for Tamil), one token per spoken word, and save with `contentskills_save_words`. Do not run a `cut` job on non-English speech.
 6. **Pictures.** One per named thing, chosen for meaning.

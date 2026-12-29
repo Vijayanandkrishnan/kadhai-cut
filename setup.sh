@@ -86,6 +86,6 @@ fi
 # 6. Looks (needs ContentSkills running)
 if curl -s -m 2 -o /dev/null "${CS_MCP:-http://localhost:4100/mcp}"; then
   if [ $CHECK = 0 ]; then node "$ROOT/scripts/install-theme.mjs" | tail -1; "$ROOT/bin/kc" looks; else ok "ContentSkills is running"; fi
-else echo "  ContentSkills is not running: start it with 'kc start' (leave it open), then run './setup.sh' again to install the 12 looks."; fi
+else echo "  ContentSkills is not running: start it with 'kc start' (leave it open), then run './setup.sh' again to install the 18 looks."; fi
 
 [ $MISSING = 0 ] && echo "Ready. In Claude Code say: kadhai cut this <your take>." || { echo "Some things are missing (see above)."; exit 1; }

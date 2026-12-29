@@ -51,7 +51,7 @@ kc start
 
 The first start takes a few minutes. It is ready when it prints `ContentSkills is running` and `http://localhost:3000` opens in your browser.
 
-**3. Install the 12 looks**, in a second terminal:
+**3. Install the 18 looks**, in a second terminal:
 
 ```bash
 cd ~/kadhai-cut && ./setup.sh
@@ -93,7 +93,7 @@ Wikimedia Commons photos and Iconify icons need no key. Keys stay in that file, 
 - **Full face, always.** No boxes, no cropped chin. Zooms stay under 1.05.
 - **Real things, cut out.** Whole subjects only: white die-cut edge, soft shadow, a springy entrance, a price tag.
 - **Depth.** Big words and objects sit behind the speaker, checked against the speaker's real head and hair so they stay readable.
-- **A fresh look every reel.** Six edit styles × twelve looks, and the same look is never used twice in a row.
+- **A fresh look every reel.** Thirteen edit styles × eighteen looks, eight options shown every time,, and the same look is never used twice in a row.
 - **Captions** under the chin, above the head, or switching between the two.
 
 ### Styles (how the reel is built)
@@ -106,10 +106,19 @@ Wikimedia Commons photos and Iconify icons need no key. Keys stay in that file, 
 | **True Reveal** | Makeup, salons, repair, fitness: result first, honest before, same-angle wipe |
 | **Hands and Hero** | Shops, food, sarees, jewellery: close-ups with real sound |
 | **One Breath** | Opinions, founders, devotional: long holds, almost no graphics |
+| **Daily Series** | Day-by-day series: episode counter, one lesson, how to apply it, tomorrow teaser |
+| **Myth Buster** | Finance, health, tech: stamp the myth, the truth with one proof |
+| **Countdown** | Tips and lists: numbered tiles, best one last |
+| **Hot Take** | Opinions: the claim in the first second, agree/disagree poll |
+| **Before After** | Results: swipe slider, numbers that count up |
+| **Story Time** | Stories, history, true crime: cold open, timeline, one quote |
+| **Explainer Board** | Teaching: diagram drawn step by step, rule box at the end |
 
 ### Looks (how it is drawn)
 
-Kadhai Cut (paper and signal red), Merlot Editorial, Glow Tech, Night HUD, Paper Collage, Fresh Lifestyle, Clean Glass, Fashion Film, Comic Page, Archive Doc, Street Poster, Lines of Light. See them all with `kc style list`.
+Kadhai Cut (paper and signal red), Merlot Editorial, Glow Tech, Night HUD, Paper Collage, Fresh Lifestyle, Clean Glass, Fashion Film, Comic Page, Archive Doc, Street Poster, Lines of Light, Ember Modern, Bone Horror, Cyan Sci-Fi, Quiet Minimal, UV Poster, Chalk Explainer.
+
+Every reel you get **eight options drawn over a frame of your own take**: `kc style sheet <kind> --take take.mp4` (writes `style-options.jpg`). `kc style looks --take take.mp4` draws all 18 looks; `kc style list` names every style and look, and any style can go with any look.
 
 ---
 
@@ -120,7 +129,7 @@ Every tool runs through one command, `kc`. Run `kc help` for the list. Claude Co
 | Command | What it does |
 |---|---|
 | `kc rawcut analyse / review / render` | Finds pauses, repeated words, stammers and restarts. Opens a review page. Makes a frame-exact cut (lips stay in sync) with a source-to-output time map |
-| `kc style suggest <kind>` | Three fresh style + look combinations; `kc style use` records your choice |
+| `kc style sheet <kind> --take take.mp4` | Eight fresh style + look options, drawn over your own frame; `kc style looks` draws all 18 looks; `kc style use` records your choice |
 | `kc sticker "word" dir` | Searches Pexels, Unsplash and Wikimedia, cuts out every photo, refuses half subjects and tiny ones, ranks the rest, and keeps credits |
 | `kc sticker --icon mdi:clock-outline dir` | A plain icon from Iconify |
 | `kc guard storyboard.json --footage f.mp4 --assets dir --fix` | Moves or shrinks any word or sticker that would hide behind the speaker's head |
@@ -181,7 +190,7 @@ Also delete `~/contentskills` if nothing else uses it. That folder holds your Co
 |---|---|
 | `setup.sh`, `bin/kc` | One-step setup and the single command for every tool |
 | `skill/` | `SKILL.md`: the full method, for Claude Code or another agent |
-| `styles/` | Six edit styles, twelve looks and three caption positions |
+| `styles/` | Thirteen edit styles, eighteen looks and three caption positions |
 | `theme/` | The Kadhai Cut theme and its two pieces, `sticker-pop` and `broll-clip` |
 | `scripts/` | Every tool `kc` runs |
 | `template/` | A 24-second example storyboard that uses each signature move |
