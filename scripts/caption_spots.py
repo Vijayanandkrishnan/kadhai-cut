@@ -29,6 +29,23 @@ def head_top(t, masks, s, e):
     return min(tops) if tops else H
 
 
+def extent(piece, p):
+    """Rough top and bottom (frame px) of a graphic from its props. Pieces whose y is their centre are measured from it."""
+    y, size, name = p['y'], p.get('size', 80), piece.rsplit('/', 1)[-1]
+    if 'sticker' in piece: return y - p.get('h', 0) / 2, y + p.get('h', 0) / 2
+    if name == 'big-word': return y - size * .55, y + size * .55
+    if name == 'ghost-stack': half = size * .72 * p.get('gap', 1.25) + size * .45; return y - half, y + half
+    if name == 'slot-word': return y - size * .65, y + size * .65 + 70          # capsule, then the small tab under it
+    if name == 'stat': return y - size * .55, y + size * .55 + 110
+    if name == 'fx-tap': return y - 70, y + 70
+    if name == 'emoji-pop': return y - size / 2, y + size / 2
+    if name == 'rule-caption': return y - size * 1.1, y + 70
+    if name == 'credit': return y - 130, y + 40
+    if name == 'tag': return y - 10, y + 80
+    if name == 'list': return y, y + len(p.get('items', [1])) * size * 1.7
+    return y, y + (p.get('h') or size * (len(p.get('lines', [1])) * 1.3 + 1))
+
+
 def busy(sb, s, e, y0, y1):
     """A graphic in the band y0..y1 during s..e (headline, slam, stickers, panels, big words)."""
     for o in sb.get('overlays', []):
@@ -36,8 +53,7 @@ def busy(sb, s, e, y0, y1):
         p = o.get('props', {}); piece = o['piece']
         if o.get('cutaway'): return piece
         if 'y' in p:
-            size = p.get('size', 80); top = p['y'] - (p.get('h', 0) / 2 if 'sticker' in piece else size * .9 if 'big-word' in piece else 0)
-            bottom = p['y'] + (p.get('h', 0) / 2 if 'sticker' in piece else p.get('h') or size * (len(p.get('lines', [1])) * 1.3 + 1))
+            top, bottom = extent(piece, p)
             if top < y1 and bottom > y0: return piece
     return None
 
@@ -49,15 +65,16 @@ def snap(words, t, side):
     return max(gaps)[1]
 
 
-def span_for(sb, t, masks, words, s, e):
-    s, e = snap(words, s, 'start'), snap(words, e, 'end')
+def span_for(sb, t, masks, words, s, e, cap_y=None, max_y=900):
+    cap_y = cap_y or CAP_Y
+    s = s if s <= 0 else snap(words, s, 'start'); e = e if e >= words[-1]['end'] else snap(words, e, 'end')
     if e - s < 2: return None, f'{s:.2f}-{e:.2f}s: too short (under 2 s looks like a glitch)'
     top = head_top(t, masks, s, e)
-    centre = min(top - GAP - CAP_H / 2, 430)
+    centre = min(top - GAP - CAP_H / 2, max_y)
     if centre - CAP_H / 2 < TOP_SAFE: return None, f'{s:.2f}-{e:.2f}s: head too high (hair at y {top}), no room above it'
     hit = busy(sb, s, e, centre - CAP_H / 2 - 10, centre + CAP_H / 2 + 10)
     if hit: return None, f'{s:.2f}-{e:.2f}s: {hit} uses the top then'
-    return {'start': round(s, 3), 'end': round(e, 3), 'dy': round(centre - CAP_Y)}, f'{s:.2f}-{e:.2f}s: captions above the head at y {centre:.0f}'
+    return {'start': round(s, 3), 'end': round(e, 3), 'dy': round(centre - cap_y)}, f'{s:.2f}-{e:.2f}s: captions above the head at y {centre:.0f}'
 
 
 def sentences(words):
@@ -76,6 +93,8 @@ if __name__ == '__main__':
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument('--top', action='store_true'); g.add_argument('--at'); g.add_argument('--auto', action='store_true'); g.add_argument('--clear', action='store_true')
     ap.add_argument('--every', type=float, default=12)
+    ap.add_argument('--cap-y', type=float, help='centre y of the caption at its own spot (default 1570, the column style); measure it on a frame')
+    ap.add_argument('--max-y', type=float, default=900, help='lowest the caption centre may go')
     a = ap.parse_args()
     sb = json.load(open(a.storyboard)); wd = json.load(open(a.words)); words = wd['words'] if isinstance(wd, dict) else wd
     keep = [x for x in sb.get('captionTrack', []) if not ('dy' in x and set(x) <= {'start', 'end', 'dy'})]     # other caption spans stay
@@ -83,7 +102,12 @@ if __name__ == '__main__':
     if not a.clear:
         t, masks = person_track(a.footage); dur = (sb.get('footage') or {}).get('duration') or words[-1]['end']
         if a.top:      # whole reel: one span per sentence, so the height follows the head and gives way to graphics
-            wanted = [(s, e) for s, e, _ in sentences(words)]
+            wanted = []
+            for s, e, _ in sentences(words):        # short sentences join their neighbour, so no span is refused as too short
+                if wanted and wanted[-1][1] - wanted[-1][0] < 2.5 and s - wanted[-1][1] < .6: wanted[-1] = (wanted[-1][0], e)
+                else: wanted.append((s, e))
+            if len(wanted) > 1 and wanted[-1][1] - wanted[-1][0] < 2.5: wanted[-2:] = [(wanted[-2][0], wanted[-1][1])]   # a short last line joins the one before
+            if wanted: wanted[0] = (0.0, wanted[0][1]) if wanted[0][0] < 1 else wanted[0]; wanted[-1] = (wanted[-1][0], max(wanted[-1][1], dur))
         elif a.at:
             wanted = [tuple(map(float, r.split('-'))) for r in a.at.split(',')]
         else:
@@ -93,7 +117,7 @@ if __name__ == '__main__':
             for s, e, c in sorted(cands[:max(1, len(cands) // 2)], key=lambda x: x[0]):
                 if 3 <= e - s <= 6.5 and s - last >= a.every and s > 2.5: wanted.append((s, e)); last = s
         for s, e in wanted:
-            sp, note = span_for(sb, t, masks, words, s, e)
+            sp, note = span_for(sb, t, masks, words, s, e, a.cap_y, a.max_y)
             if not sp and 'uses the top' in note:          # try the clear stretches inside it, word to word
                 inside = [w for w in words if w['start'] >= s - .05 and w['end'] <= e + .05]; found = False
                 i = 0
@@ -101,7 +125,7 @@ if __name__ == '__main__':
                     j = i
                     while j + 1 < len(inside) and not busy(sb, inside[i]['start'], inside[j + 1]['end'], 250, 560): j += 1
                     if inside[j]['end'] - inside[i]['start'] >= 2 and not busy(sb, inside[i]['start'], inside[j]['end'], 250, 560):
-                        sub, n2 = span_for(sb, t, masks, words, inside[i]['start'], inside[j]['end'])
+                        sub, n2 = span_for(sb, t, masks, words, inside[i]['start'], inside[j]['end'], a.cap_y, a.max_y)
                         if sub: spans.append(sub); notes.append(n2 + ' (part of the sentence)'); found = True
                     i = j + 1
                 if not found: notes.append(note)

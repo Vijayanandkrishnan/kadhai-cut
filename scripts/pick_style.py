@@ -24,7 +24,8 @@ def history():
 
 def suggest(kind, n=3):
     h = history(); recent_looks = {x['look'] for x in h[-3:]}; recent_moves = {m for x in h[-5:] for m in x.get('moves', [])}
-    styles = [s for s in CAT['styles'] if kind in s['for']] or CAT['styles']
+    match = [s for s in CAT['styles'] if kind in s['for']]
+    styles = match + [s for s in CAT['styles'] if s not in match]       # best fits first, then the others for variety
     out = []
     for s in styles:
         looks = [l for l in CAT['looks'] if s['id'] in l['for'] and l['id'] not in recent_looks] or [l for l in CAT['looks'] if l['id'] not in recent_looks]
