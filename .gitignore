@@ -13,3 +13,4 @@ scripts/person_matte
 *.jpg
 *.png
 !docs/preview.jpg
+.venv/

@@ -1,0 +1,293 @@
+{
+ "about": "Pick one STYLE (how the reel is built) and one LOOK (how it is drawn) per reel. scripts/pick_style.py suggests combinations not used recently. Every style keeps the speaker's face full frame.",
+ "styles": [
+  {
+   "id": "kadhai-cut",
+   "name": "Kadhai Cut",
+   "for": [
+    "story",
+    "founder",
+    "culture",
+    "personal-branding",
+    "motivation"
+   ],
+   "shape": "hook 0-3s, setup, question, story, reveal, ask",
+   "moves": [
+    "real-object sticker on the word that names it",
+    "big word behind the head",
+    "cut-out scene on paper for a comparison",
+    "strike list for failed tries",
+    "black-and-white clip on the sad beat"
+   ],
+   "pace": "a visual change every 2-4 s; zoom 1.05 at most",
+   "graphics": "medium",
+   "captions": "bottom or mixed"
+  },
+  {
+   "id": "proof-desk",
+   "name": "Proof Desk",
+   "for": [
+    "finance",
+    "tech",
+    "news",
+    "education",
+    "comparison"
+   ],
+   "shape": "claim 0-3s, the proof lands (bill, chart, article, app screen), each line explained with a running total, verdict on the face, save prompt",
+   "moves": [
+    "document slides in beside the speaker and a line highlights as it is said",
+    "number counts up",
+    "money split: a total breaks into labelled piles that become bars",
+    "two-bar verdict"
+   ],
+   "pace": "hold each proof 3-6 s; nothing moves while a number is being read",
+   "graphics": "high, but one thing at a time",
+   "captions": "top (the proof sits low)"
+  },
+  {
+   "id": "walkthrough",
+   "name": "Walkthrough",
+   "for": [
+    "real-estate",
+    "interiors",
+    "hotels",
+    "travel",
+    "cars"
+   ],
+   "shape": "best room or price first, plan to home, map pin with real distance, one connected walk with the plan lighting room by room, the honest catch, ask",
+   "moves": [
+    "plan to home: the floor plan's walls push up into the building",
+    "floor drop: floors fall one by one onto the plot",
+    "room lights up on the plan as you walk into it",
+    "price tag behind the shoulder"
+   ],
+   "pace": "follow the walk; cuts on doorways",
+   "graphics": "medium, mostly maps and plans",
+   "captions": "top or mixed"
+  },
+  {
+   "id": "true-reveal",
+   "name": "True Reveal",
+   "for": [
+    "makeup",
+    "salon",
+    "interiors",
+    "repair",
+    "fitness",
+    "cleaning"
+   ],
+   "shape": "result first 0-2s, honest before with the clock time, 5-7 quick steps, same-angle wipe, real-light proof hours later, ask",
+   "moves": [
+    "half-face wipe between two same-angle clips",
+    "hand-over-lens cut",
+    "shade or product names slide in at the edge",
+    "timer chip"
+   ],
+   "pace": "fast steps (0.6-1.5 s each), slow reveal",
+   "graphics": "low; the footage is the proof",
+   "captions": "bottom"
+  },
+  {
+   "id": "hands-and-hero",
+   "name": "Hands and Hero",
+   "for": [
+    "small-business",
+    "food",
+    "sarees",
+    "jewellery",
+    "crafts",
+    "products"
+   ],
+   "shape": "the product in hand 0-2s, how it is made or used in close-ups with real sound, price, where to buy",
+   "moves": [
+    "shop builds itself: shutter rolls up, shelves fill",
+    "macro close-up with the real sound turned up",
+    "price stamp",
+    "map pin to the shop"
+   ],
+   "pace": "close-ups 0.8-2 s; let real sounds finish",
+   "graphics": "low",
+   "captions": "top"
+  },
+  {
+   "id": "one-breath",
+   "name": "One Breath",
+   "for": [
+    "opinion",
+    "founder",
+    "devotional",
+    "serious",
+    "apology"
+   ],
+   "shape": "one take or long holds; one line of text at the key sentence; quiet ask",
+   "moves": [
+    "slow push 1.00 to 1.04 over the whole take",
+    "single keyword behind the head",
+    "music drops out on the key line"
+   ],
+   "pace": "almost no cuts besides the raw cut",
+   "graphics": "minimal",
+   "captions": "bottom"
+  }
+ ],
+ "looks": [
+  {
+   "id": "kadhai-cut",
+   "name": "Kadhai Cut",
+   "theme": "kadhai-cut",
+   "base": "newsprint",
+   "summary": "Warm paper, near-black ink, one signal red; grotesk words with a red italic serif key word.",
+   "for": [
+    "kadhai-cut",
+    "proof-desk",
+    "walkthrough"
+   ],
+   "big_word": "overlays/big-word"
+  },
+  {
+   "id": "editorial",
+   "name": "Merlot Editorial",
+   "theme": "kc-editorial",
+   "base": "editorial",
+   "summary": "Deep merlot and cream, loud heavy stacks and one huge serif word behind the head.",
+   "for": [
+    "kadhai-cut",
+    "one-breath",
+    "true-reveal"
+   ]
+  },
+  {
+   "id": "tech",
+   "name": "Glow Tech",
+   "theme": "kc-tech",
+   "base": "tech",
+   "summary": "Frosted dark glass cards, a soft accent glow, big tabular numbers.",
+   "for": [
+    "proof-desk",
+    "walkthrough"
+   ],
+   "big_word": "overlays/big-word"
+  },
+  {
+   "id": "phosphor",
+   "name": "Night HUD",
+   "theme": "kc-phosphor",
+   "base": "phosphor",
+   "summary": "Near-black terminal look with one acid-lime accent and mono readouts.",
+   "for": [
+    "proof-desk",
+    "kadhai-cut"
+   ],
+   "big_word": "overlays/big-word"
+  },
+  {
+   "id": "collage",
+   "name": "Paper Collage",
+   "theme": "kc-collage",
+   "base": "collage",
+   "summary": "Ransom-note letters on torn paper, tape and hand-drawn arrows; snappy 12 fps motion.",
+   "for": [
+    "hands-and-hero",
+    "kadhai-cut",
+    "true-reveal"
+   ]
+  },
+  {
+   "id": "lifestyle",
+   "name": "Fresh Lifestyle",
+   "theme": "kc-lifestyle",
+   "base": "lifestyle",
+   "summary": "Pale mint-cream paper, warm ink and one leaf green; photo collages and pill tags.",
+   "for": [
+    "hands-and-hero",
+    "true-reveal",
+    "walkthrough"
+   ]
+  },
+  {
+   "id": "glass",
+   "name": "Clean Glass",
+   "theme": "kc-glass",
+   "base": "glass",
+   "summary": "Milky frosted-glass cards floating over the footage; one clean sans.",
+   "for": [
+    "proof-desk",
+    "walkthrough",
+    "one-breath"
+   ]
+  },
+  {
+   "id": "fashion",
+   "name": "Fashion Film",
+   "theme": "kc-fashion",
+   "base": "fashion",
+   "summary": "The footage carries it: one short white word at a time out of a soft blur.",
+   "for": [
+    "true-reveal",
+    "one-breath",
+    "hands-and-hero"
+   ]
+  },
+  {
+   "id": "comic",
+   "name": "Comic Page",
+   "theme": "kc-comic",
+   "base": "comic",
+   "summary": "Flat primary panels, halftone dots, shouted lettering and speech balloons.",
+   "for": [
+    "kadhai-cut",
+    "hands-and-hero"
+   ]
+  },
+  {
+   "id": "historical",
+   "name": "Archive Doc",
+   "theme": "kc-historical",
+   "base": "historical",
+   "summary": "Black-and-white photos on torn sheets, crimson brush labels, dates in boxes.",
+   "for": [
+    "kadhai-cut",
+    "one-breath"
+   ]
+  },
+  {
+   "id": "grunge",
+   "name": "Street Poster",
+   "theme": "kc-grunge",
+   "base": "grunge",
+   "summary": "Photocopied street poster: soot black, bone paper, hot red-orange, stamps and marker.",
+   "for": [
+    "kadhai-cut",
+    "hands-and-hero"
+   ]
+  },
+  {
+   "id": "lines-of-light",
+   "name": "Lines of Light",
+   "theme": "kc-lines-of-light",
+   "base": "lines-of-light",
+   "summary": "Thin lines of light on near-black teal haze; red marks a cause, blue the result.",
+   "for": [
+    "proof-desk",
+    "one-breath"
+   ]
+  }
+ ],
+ "captions": {
+  "about": "Where captions sit. Choose with the style; scripts/caption_spots.py writes it into the storyboard.",
+  "options": [
+   {
+    "id": "bottom",
+    "how": "under the chin (default); graphics use the top band"
+   },
+   {
+    "id": "top",
+    "how": "above the head for the whole reel (caption_spots.py --top); graphics then go to the sides and the lower half, never the band above the head"
+   },
+   {
+    "id": "mixed",
+    "how": "bottom, moving above the head now and then on clear moments (caption_spots.py --auto, or --at 14.2-16.4,40-44); leave 3-6 s gaps in the top graphics about every 12 s"
+   }
+  ]
+ }
+}

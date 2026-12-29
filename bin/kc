@@ -1,0 +1,40 @@
+#!/bin/bash
+# kc: run any Kadhai Cut tool with the repository's own Python, wherever you are.
+#   kc rawcut analyse take.mp4 work/rawcut      kc guard storyboard.json --footage f.mp4 --assets dir --fix
+#   kc sticker "elephant" work/stk              kc captions storyboard.json --footage f.mp4 --words w.json --auto
+#   kc style suggest finance                    kc fix <project> storyboard.json
+#   kc start   (ContentSkills with the fast settings)       kc look editorial   (install a look)
+#   kc doctor  (check this machine)             kc help
+set -e
+SELF="$0"; while [ -L "$SELF" ]; do L=$(readlink "$SELF"); case "$L" in /*) SELF="$L";; *) SELF="$(dirname "$SELF")/$L";; esac; done
+ROOT="$(cd "$(dirname "$SELF")/.." && pwd)"; S="$ROOT/scripts"; PY="$ROOT/.venv/bin/python"
+CS_HOME="${CONTENTSKILLS_HOME:-$HOME/contentskills}"
+[ -f "$HOME/.config/kadhai-cut/keys.env" ] && { set -a; . "$HOME/.config/kadhai-cut/keys.env"; set +a; }     # your free keys, for this run only
+[ -x "$PY" ] || { case "$1" in start|look|help|doctor|"") ;; *) echo "Run $ROOT/setup.sh first (no .venv yet)."; exit 1;; esac; }
+cmd="$1"; shift || true
+case "$cmd" in
+  rawcut)   exec "$PY" "$S/rawcut.py" "$@";;
+  guard)    exec "$PY" "$S/layout_guard.py" "$@";;
+  sticker)  exec "$PY" "$S/find_sticker.py" "$@";;
+  captions) exec "$PY" "$S/caption_spots.py" "$@";;
+  style)    exec "$PY" "$S/pick_style.py" "$@";;
+  fix)      exec "$PY" "$S/quick_fix.py" "$@";;
+  erase)    exec "$PY" "$S/erase_captions.py" "$@";;
+  scenes)   exec "$PY" "$S/cutout_scenes.py" "$@";;
+  bake)     exec "$PY" "$S/bake_stickers.py" "$@";;
+  stock)    exec "$PY" "$S/stock_search.py" "$@";;
+  cutout)   exec "$S/cutout" "$@";;
+  clips)    exec "$S/clip_sheet.sh" "$@";;
+  colour|color) exec "$S/fix_colour.sh" "$@";;
+  save)     exec "$S/save.sh" "$@";;
+  frames)   exec "$S/frames.sh" "$@";;
+  prerender) exec "$S/prerender.sh" "$@";;
+  cs)       exec node "$S/cs.mjs" "$@";;
+  look)     exec node "$S/install-theme.mjs" ${1:+--look "$1"};;
+  looks)    for l in $("$PY" -c "import json;print(' '.join(x['id'] for x in json.load(open('$ROOT/styles/catalog.json'))['looks']))"); do node "$S/install-theme.mjs" --look "$l" | tail -1; done;;
+  start)    cd "$CS_HOME" && JOB_TIMEOUT_MINUTES=${JOB_TIMEOUT_MINUTES:-120} CONTENTSKILLS_JOBS=${CONTENTSKILLS_JOBS:-6} CONTENTSKILLS_CACHE_MB=${CONTENTSKILLS_CACHE_MB:-5000} exec npm start;;
+  doctor)   exec "$ROOT/setup.sh" --check;;
+  home)     echo "$ROOT";;
+  help|"")  sed -n '2,7p' "$SELF" | sed 's/^# \{0,1\}//';;
+  *)        echo "Unknown: $cmd (kc help)"; exit 1;;
+esac

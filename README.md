@@ -25,6 +25,8 @@ The speaker stays full frame. Everything they name shows up for real: a photo st
 | Folder | What it holds |
 |---|---|
 | `theme/` | The theme and its two pieces, `sticker-pop` and `broll-clip` |
+| `styles/` | Six edit styles, twelve looks and three caption positions to choose from |
+| `bin/kc`, `setup.sh` | One command for every tool, and one-step setup |
 | `template/` | A 24-second example storyboard that uses each signature move |
 | `scripts/` | Colour fix for HDR phone takes, caption eraser, cut-out scenes, sticker baker, stock search, and save, frames and pre-render helpers |
 | `skill/` | `SKILL.md`: the full method, for Claude Code or another agent |
@@ -32,17 +34,35 @@ The speaker stays full frame. Everything they name shows up for real: a photo st
 
 No footage, sticker photos or API keys are included. Bring your own.
 
-## Set up
-
-You need [ContentSkills](https://github.com/blotato/contentskills) running on your computer, plus ffmpeg, Node and Python 3 with `opencv-python`, `numpy` and `pillow`. The cut-out tools use Apple Vision, so they need a Mac. The shell scripts use zsh.
+## Set up (any Mac, one command)
 
 ```bash
-node scripts/install-theme.mjs
-swiftc -O scripts/cutout.swift -o scripts/cutout
-swiftc -O scripts/person_matte.swift -o scripts/person_matte
+git clone https://github.com/Vijayanandkrishnan/kadhai-cut.git ~/kadhai-cut
+cd ~/kadhai-cut && ./setup.sh
 ```
 
-To use it with Claude Code, copy `skill/` to `.claude/skills/kadhai-cut/` and ask it to "kadhai cut this take".
+`setup.sh` installs what is missing with Homebrew (ffmpeg, Node 22+, Python, uv), makes this folder's own `.venv` (nothing installed system-wide), builds the two Apple Vision tools, clones [ContentSkills](https://github.com/blotato/contentskills) to `~/contentskills` with the faster-renders patch, makes `~/.config/kadhai-cut/keys.env` for your free keys, puts the `kc` command in `~/.local/bin`, and links the skill into `~/.claude/skills/kadhai-cut`. Run it again any time; `kc doctor` checks a machine without changing it.
+
+Then start ContentSkills and leave that terminal open, and install the 12 looks:
+
+```bash
+kc start
+./setup.sh
+```
+
+In Claude Code: "kadhai cut this take.mp4". To update later: `git pull` (the skill follows, because it is a link).
+
+## The tools
+
+| Command | What it does |
+|---|---|
+| `kc rawcut analyse / review / render` | Finds pauses, repeated words, stammers and restarts; a review page to hear and approve each cut; a frame-exact cut with a source-to-output map |
+| `kc style suggest <kind>` | Three fresh style + look combinations for finance, real estate, makeup, small business, story, opinion…; never the last reel's look |
+| `kc sticker "word" dir` | Searches Pexels, Unsplash and Wikimedia, cuts out every photo, refuses half subjects, ranks the rest and keeps the credits |
+| `kc guard storyboard.json --fix` | Measures the speaker's real head and hair; moves or shrinks any word or sticker that would hide behind them |
+| `kc captions storyboard.json --top / --auto / --at` | Captions above the head for the whole reel or now and then |
+| `kc fix <project> storyboard.json` | Saves an edit and redraws only the seconds that changed |
+| `kc colour`, `kc erase`, `kc scenes`, `kc bake` | HDR colour fix, burned-in caption eraser, cut-out scenes, sticker baker |
 
 ## Before you edit: fix the colour
 
@@ -71,12 +91,12 @@ Captions need word timings: see step 4 in [`skill/SKILL.md`](skill/SKILL.md).
 ContentSkills downloads a project's files again for each job, and its cache compared file dates, so unchanged frames were redrawn. The patch compares contents instead. In our test on one 2.5-second section, an unchanged re-render went from 92 s to 16 s. It was made against commit `36117a0`:
 
 ```bash
-git -C /path/to/contentskills apply "$PWD/patches/contentskills-faster-renders.patch"
+git -C /path/to/contentskills apply "$PWD/patches/contentskills-faster-renders.patch"   # setup.sh does this for you
 ```
 
 ## Keys
 
-`stock_search.py` is the only script that uses an API key. It reads `PEXELS_KEY` from your environment. Never save keys in this folder.
+Free keys (Pexels, Unsplash, Pixabay, GIPHY, Groq) go in `~/.config/kadhai-cut/keys.env`, which setup creates outside this folder; `kc` reads it for each run. A missing key only skips that library. Never save keys in this folder.
 
 ## Licence
 
