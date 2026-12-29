@@ -64,14 +64,13 @@ elif [ $CHECK = 1 ]; then miss "keys file"
 else
   mkdir -p "$CFG" && chmod 700 "$CFG"
   cat > "$CFG/keys.env" <<'K'
-# Free keys for pictures and words. Fill in what you have; a missing key just skips that library.
+# Free keys for photo and clip search (kc sticker, kc stock). Fill in what you have; a missing key skips that library.
+# Pexels: https://www.pexels.com/api/   Unsplash: https://unsplash.com/developers   Pixabay: https://pixabay.com/api/docs/
 PEXELS_KEY=
 UNSPLASH_ACCESS_KEY=
 PIXABAY_KEY=
-GIPHY_KEY=
-GROQ_KEY=
 K
-  chmod 600 "$CFG/keys.env"; echo "  made $CFG/keys.env: add your free keys there (Pexels, Unsplash, Pixabay, GIPHY, Groq)"
+  chmod 600 "$CFG/keys.env"; echo "  made $CFG/keys.env: add your free keys there (Pexels, Unsplash, Pixabay)"
 fi
 if [ $CHECK = 0 ]; then
   mkdir -p "$HOME/.local/bin" "$HOME/.claude/skills"

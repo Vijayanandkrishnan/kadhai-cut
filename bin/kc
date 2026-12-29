@@ -25,6 +25,7 @@ case "$cmd" in
   stock)    exec "$PY" "$S/stock_search.py" "$@";;
   cutout)   exec "$S/cutout" "$@";;
   clips)    exec "$S/clip_sheet.sh" "$@";;
+  upload)   exec "$S/upload.sh" "$@";;
   colour|color) exec "$S/fix_colour.sh" "$@";;
   save)     exec "$S/save.sh" "$@";;
   frames)   exec "$S/frames.sh" "$@";;
