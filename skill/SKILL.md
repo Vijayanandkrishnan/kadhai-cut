@@ -64,6 +64,10 @@ Voice at about -14 LUFS, true peak at -1 dBTP or lower. Sound effects only on re
 | Full-screen photo or clip | `cutaway: true` with the full-frame `region` |
 
 ## Known traps
+- Paper Collage: the original scraps fall across the face when they leave. `kc look collage` saves versions that lift and fade; run it once on a machine that installed the look earlier. The renderer sets `life` itself, so a `life` prop changes nothing.
+- Paper Collage `cta-ribbon` and `name-tag` sit at y ~1385 by default: on a close selfie that is the mouth. Give them a `y` above the head or leave them out.
+- `kc frames` or `kc preview` that stops with a JSON error usually means the saved storyboard still has a problem: read the `problems` list from the save. "Nothing new lands" wants another beat in `plan.json` at that time.
+- A caption that touches the chin when the head dips: if a graphic already shows that word, take the word out of the captions there.
 - Grey or green skin: the colour step was missed. Check skin at three moments before the final make.
 - The `captions-heard` QA check uses an English model: it FAILs on Tamil and Tanglish and the video is still made. A `face-tracking` WARN is harmless when `kc guard` passed. Small-text WARNs mean a label is under 24 px: raise it.
 - SVG images (icons, emoji) render as broken pictures: always PNG.

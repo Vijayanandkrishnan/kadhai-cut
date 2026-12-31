@@ -10,7 +10,7 @@ so the piece-by-piece pass is the one to trust for what was said. Neither is cap
 write the Tanglish script by ear (template: OUTDIR/script.md) and turn it into timed words with `kc words`.
 Never use an English-only model on Tamil.
 """
-import argparse, json, os, subprocess, sys, tempfile, urllib.request, uuid
+import argparse, json, os, subprocess, sys, tempfile, time, urllib.error, urllib.request, uuid
 from pathlib import Path
 
 try:
@@ -29,7 +29,12 @@ def groq(path, key, lang=None):
     parts.append(f'--{b}--\r\n'.encode())
     req = urllib.request.Request('https://api.groq.com/openai/v1/audio/transcriptions', data=b''.join(parts),
                                  headers={'Authorization': f'Bearer {key}', 'Content-Type': f'multipart/form-data; boundary={b}', 'User-Agent': 'kadhai-cut'})
-    with urllib.request.urlopen(req, timeout=120, context=CTX) as r: return json.load(r)
+    for n in range(6):
+        try:
+            with urllib.request.urlopen(req, timeout=120, context=CTX) as r: return json.load(r)
+        except urllib.error.HTTPError as e:                # the free plan limits requests per minute: wait and go on
+            if e.code != 429 or n == 5: raise
+            time.sleep(min(float(e.headers.get('retry-after') or 5) + .5, 30))
 
 
 def audio(src, out, ss=None, t=None):
